@@ -34,6 +34,7 @@ Com uma linha só, siga o estado dela. Com um servidor manual ou um plugin insta
 - **Nenhuma linha.** O CRM não está instalado. Siga [INSTALAR.md](../../INSTALAR.md).
 - **Servidor manual na lista.** Um nome fora da tabela, com a URL do CRM, vem de um `claude mcp add` ou `codex mcp add` antigo. Fica o plugin. Diga ao vendedor que remova o manual com `claude mcp remove <nome>` ou `codex mcp remove <nome>`, e siga o login do plugin.
 - **Plugin instalado duas vezes no Claude Code.** O `claude plugin list` mostra `crm-profills@synced` e `crm-profills@profills-skills`. Fica o da conta, que vale também no claude.ai e no Desktop. Sai o outro com `claude plugin uninstall crm-profills@profills-skills`.
+- **Conta do Claude dividida por mais de uma pessoa.** A linha `claude.ai CRM Profills` é um login só, de quem conectou por último, e vale para todos que usam a conta. Fica o plugin instalado no Claude Code de cada computador, com o login de cada vendedor, e sai o conector da conta, como em [INSTALAR.md](../../INSTALAR.md#conta-do-claude-dividida).
 - **Outro estado, como falha ao conectar.** O servidor não respondeu. Avise o vendedor e pare.
 
 Depois de um login ou de uma remoção, se os tools do CRM não aparecem na sessão aberta, peça ao vendedor que abra uma sessão nova. A conexão está pronta quando `minha_agenda` devolve dados do CRM.

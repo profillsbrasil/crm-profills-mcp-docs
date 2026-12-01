@@ -28,6 +28,8 @@ Se não souber, rode `command -v claude` e `command -v codex`. Um app de chat se
 
 Uma instalação na conta do claude.ai vale no claude.ai, no Claude Desktop e no Claude Code logado com a mesma conta. Plugin na conta existe nos planos Pro, Max, Team e Enterprise. No plano Free, siga [Plano Free](#plano-free).
 
+Antes de instalar na conta, pergunte ao vendedor se mais alguém usa essa mesma conta do Claude. Se sim, não instale na conta: siga [Conta do Claude dividida](#conta-do-claude-dividida).
+
 1. Peça ao vendedor que abra `https://claude.ai/customize/plugins` (no Desktop: **Personalização** e **Plugins**).
 2. Ele clica em **Adicionar**, depois em **Adicionar marketplace**, cola `profillsbrasil/profills-skills` e confirma. Os menus podem estar em inglês: **Customize**, **Plugins**, **Add** e **Add marketplace**.
 3. Na lista, ele clica em **Adicionar** na linha do **Crm profills**.
@@ -43,6 +45,24 @@ claude plugin install crm-profills --marketplace profillsbrasil/profills-skills
 ```
 
 Depois, o mesmo login do passo 5.
+
+### Conta do Claude dividida
+
+Quando mais de uma pessoa usa a mesma conta do Claude, o conector da conta vale para todas elas. O login no CRM fica guardado na conta, não no computador. Quem clicar em **Conectar** por último passa a ser o usuário do CRM de todo mundo: os outros veem a carteira dele e registram atendimento no nome dele.
+
+Nesse caso o CRM entra só pelo Claude Code, onde o login fica guardado em cada computador:
+
+1. Não adicione o plugin nem o conector do CRM em `https://claude.ai/customize/plugins`. Se o **CRM Profills** já estiver lá, peça ao vendedor que o remova, ou ao Owner que o tire da organização.
+2. Em cada computador, instale direto no Claude Code:
+
+   ```bash
+   claude plugin marketplace add https://github.com/profillsbrasil/profills-skills
+   claude plugin install crm-profills@profills-skills
+   ```
+
+3. Cada vendedor faz o próprio login, como no passo 5: digita `/mcp`, escolhe `plugin:crm-profills:crm-profills`, entra com o usuário dele do CRM e clica em permitir.
+
+O CRM fica disponível no Claude Code daquele computador (terminal ou aba Code do Claude Desktop), e não no chat do claude.ai. Para usar o CRM no chat, cada vendedor precisa de uma conta do Claude só dele.
 
 ### Plano Free
 
