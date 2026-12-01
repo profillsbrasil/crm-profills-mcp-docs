@@ -1,6 +1,6 @@
 {
   "name": "crm-profills",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Liga o CRM da Profills ao Claude Code e ao Codex: o servidor MCP com os tools do CRM e a skill que confere a conexão.",
   "author": {
     "name": "Profills",
