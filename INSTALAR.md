@@ -92,6 +92,27 @@ Nos planos Plus e Pro, o chat do ChatGPT não grava no CRM por servidor próprio
 
 > Instale o CRM da Profills seguindo https://raw.githubusercontent.com/profillsbrasil/crm-profills-mcp-docs/main/INSTALAR.md
 
+## Atualizar
+
+O plugin instalado pela conta do claude.ai (`crm-profills@synced`) se atualiza pela conta. O instalado direto na máquina você atualiza. O login no CRM continua valendo.
+
+No Claude Code:
+
+```bash
+claude plugin marketplace update profills-skills
+claude plugin update crm-profills@profills-skills
+```
+
+No Codex:
+
+```bash
+codex plugin marketplace upgrade
+codex plugin remove crm-profills@profills-skills
+codex plugin add crm-profills@profills-skills
+```
+
+A versão nova vale na sessão seguinte. Se os tools do CRM sumirem depois disso, siga a skill [crm-profills-conexao](skills/crm-profills-conexao/SKILL.md).
+
 ## Confira
 
 Chame `minha_agenda` sem parâmetros. Uma lista de compromissos ou uma lista vazia provam que a conexão funciona. Diga ao vendedor que o CRM está pronto e dê um exemplo de pedido, como "Mostre a minha agenda desta semana".

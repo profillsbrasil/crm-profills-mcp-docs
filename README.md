@@ -48,7 +48,7 @@ Depois de 90 dias, ou se a conexão cair antes disso, faça o login de novo.
 
 ## Documentação
 
-- [Instalar](INSTALAR.md): o passo a passo que o agente segue em cada app.
+- [Instalar](INSTALAR.md): o passo a passo que o agente segue em cada app, e como atualizar o plugin.
 - [Guia para agentes](docs/agentes.md): o que o agente faz em ordem, regras de segurança, o ciclo da proposta, erros, exemplos e perguntas frequentes.
 - [Tools e prompts](docs/tools.md): os 18 tools e os 2 prompts com a descrição e os parâmetros, gerados pelo código do servidor.
 - [Skill de conexão](skills/crm-profills-conexao/SKILL.md): como o agente confere a conexão, refaz o login e tira servidor duplicado.
