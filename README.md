@@ -20,7 +20,7 @@ Cole este pedido no seu agente, no Claude Code, no claude.ai, no Claude Desktop 
 Instale o CRM da Profills seguindo https://raw.githubusercontent.com/profillsbrasil/crm-profills-mcp-docs/main/INSTALAR.md
 ```
 
-O agente descobre o app, instala o plugin `crm-profills` e pede o seu login no CRM. Você entra com a sua conta e clica em permitir. A senha nunca passa pelo agente. No claude.ai, uma instalação vale também no Claude Desktop e no Claude Code da mesma conta. No Codex, vale na máquina onde foi instalado.
+O agente descobre o app, instala o plugin `crm-profills` e pede o seu login no CRM. Você entra com a sua conta e clica em permitir. A senha nunca passa pelo agente. No claude.ai, uma instalação vale também no Claude Desktop e no Claude Code da mesma conta. No Codex, vale na máquina onde foi instalado. Se mais de uma pessoa usa a mesma conta do Claude, instale só no Claude Code de cada computador: o login no CRM pela conta valeria para todos, e pelo Claude Code cada um entra com o próprio usuário.
 
 O passo a passo que o agente segue está em [INSTALAR.md](INSTALAR.md). Para testar, peça "Mostre a minha agenda desta semana".
 
