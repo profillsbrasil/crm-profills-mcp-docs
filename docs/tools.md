@@ -92,7 +92,7 @@ Exemplo: {"entidade": "propostas", "filtros": [{"campo": "estagio", "op": "igual
 | `entidade` | sim | texto de até 80 caracteres no formato `^[a-z0-9_.]+$` |  |
 | `filtros` | não | lista de até 12 itens, cada item objeto com `campo` (texto de até 80 caracteres no formato `^[a-z0-9_.]+$`), `op` (texto de até 80 caracteres no formato `^[a-z0-9_.]+$`) e `valor` (qualquer valor, opcional) | Somados com E. `em` e `entre` levam lista em `valor`; `vazio` e `preenchido`, nenhum. |
 | `campos` | não | lista de até 20 itens, cada item texto de até 80 caracteres no formato `^[a-z0-9_.]+$` | Campos de saída, em ordem. |
-| `ordem` | não | lista de até 20 itens, cada item objeto com `campo` (texto de até 80 caracteres no formato `^[a-z0-9_.]+$`) e `direcao` (`asc` ou `desc`) |  |
+| `ordem` | não | lista de até 3 itens, cada item objeto com `campo` (texto de até 80 caracteres no formato `^[a-z0-9_.]+$`) e `direcao` (`asc` ou `desc`) |  |
 | `limite` | não | inteiro de 1 a 100 | Linhas por página. |
 | `cursor` | não | texto de 1 a 4000 caracteres | O `proximo_cursor` da página anterior. Omita na primeira página. |
 | `alcance` | não | `meu` ou `empresa` | empresa só para admin e admin_tp. Padrão: empresa para eles, meu para os outros. |
