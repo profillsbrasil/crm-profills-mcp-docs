@@ -31,7 +31,7 @@ O tipo sai das anotações MCP do tool:
 | Tool | Tipo | O que faz |
 |---|---|---|
 | [`buscar_clientes`](#buscar_clientes) | lê | Busca entre os clientes que o vendedor vê no CRM. |
-| [`consultar`](#consultar) | lê | Lê registros de uma entidade com filtros combinados, para o que os outros tools não filtram. |
+| [`consultar`](#consultar) | lê | Lê registros de uma entidade com filtros combinados, ou conta e soma por grupo, para o que os outros tools não filtram. |
 | [`descrever_consulta`](#descrever_consulta) | lê | Catálogo de `consultar` para o usuário conectado. |
 | [`listar_atendimentos`](#listar_atendimentos) | lê | Atendimentos de um cliente além dos 10 da ficha, do registrado por último ao mais antigo (ordem de registro, `id` decrescente). |
 | [`listar_propostas`](#listar_propostas) | lê | Lista propostas ativas (a versão em vigor de cada código), da registrada por último para a mais antiga (`id` decrescente; uma versão nova de proposta antiga sobe na lista, e a ordem não é a de `data_envio` nem a de `atualizado_em`, nem com os filtros de data). |
@@ -73,37 +73,47 @@ vazia, `dica` diz como o termo foi lido e o que tentar depois.
 
 Nome no app: Consultar o CRM. Tipo: lê.
 
-Lê registros de uma entidade com filtros combinados, para o que os outros tools não filtram.
-Antes da primeira consulta de uma entidade, chame `descrever_consulta` com ela: os nomes dos
-campos, os operadores e os valores aceitos vêm de lá. Campo de entidade ligada entra pelo caminho
-da relação, como `cliente.uf`. Data é AAAA-MM-DD, dia de Brasília.
+Lê registros de uma entidade com filtros combinados, ou conta e soma por grupo, para o que os
+outros tools não filtram. Antes, chame `descrever_consulta` sem entidade (operadores) e com a
+entidade (campos). Campo de entidade ligada entra pelo caminho da relação, como `cliente.uf`.
+Relação para muitos só vale em filtro, e dois filtros no mesmo caminho dela valem para o mesmo
+item. Data é AAAA-MM-DD, de Brasília.
 
-A resposta traz `colunas`, `linhas` (cada linha é uma lista na ordem de `colunas`), `total` (os
-registros que batem, somadas as páginas) e `alcance`. Diga ao usuário se o resultado é da empresa
-ou só dele, pelo `alcance`. Com `proximo_cursor`, repita o mesmo pedido com ele em `cursor` para a
-próxima página; null é a última.
+Para contar ou somar, use `agrupar_por` (campo com `agrupa`) e `medidas`; soma e média só em campo
+com `soma`. Sem `agrupar_por`, sai uma linha com as medidas. Por máquina ou acessório, consulte
+`maquinas_da_proposta` ou `acessorios_da_proposta`.
 
-Exemplo: {"entidade": "propostas", "filtros": [{"campo": "estagio", "op": "igual", "valor":
+A resposta traz `colunas`, `linhas` (na ordem de `colunas`), `total` e `alcance`; diga ao usuário
+se o resultado é da empresa ou só dele. Na lista, `total` soma as páginas, e o `proximo_cursor` vai
+em `cursor` no mesmo pedido. Agrupada, `total` conta os grupos, e `mais_grupos` true diz que há mais
+que o `limite`.
+
+Exemplos: {"entidade": "propostas", "filtros": [{"campo": "estagio", "op": "igual", "valor":
 "enviada"}, {"campo": "cliente.uf", "op": "em", "valor": ["PR", "SC"]}], "campos": ["codigo",
 "cliente.nome", "valor_brl"], "ordem": [{"campo": "valor_brl", "direcao": "desc"}], "limite": 20}
+{"entidade": "propostas", "filtros": [{"campo": "estagio", "op": "igual", "valor": "cliente_aceitou"}],
+"agrupar_por": "responsavel.nome", "medidas": ["contagem", {"soma": "valor_fechado_brl"}], "ordem":
+[{"campo": "soma(valor_fechado_brl)", "direcao": "desc"}]}
 
 | Parâmetro | Obrigatório | Valores aceitos | Descrição |
 |---|---|---|---|
 | `entidade` | sim | texto de até 80 caracteres no formato `^[a-z0-9_.]+$` |  |
 | `filtros` | não | lista de até 12 itens, cada item objeto com `campo` (texto de até 80 caracteres no formato `^[a-z0-9_.]+$`), `op` (texto de até 80 caracteres no formato `^[a-z0-9_.]+$`) e `valor` (qualquer valor, opcional) | Somados com E. `em` e `entre` levam lista em `valor`; `vazio` e `preenchido`, nenhum. |
 | `campos` | não | lista de até 20 itens, cada item texto de até 80 caracteres no formato `^[a-z0-9_.]+$` | Campos de saída, em ordem. |
-| `ordem` | não | lista de até 3 itens, cada item objeto com `campo` (texto de até 80 caracteres no formato `^[a-z0-9_.]+$`) e `direcao` (`asc` ou `desc`) |  |
-| `limite` | não | inteiro de 1 a 100 | Linhas por página. |
-| `cursor` | não | texto de 1 a 4000 caracteres | O `proximo_cursor` da página anterior. Omita na primeira página. |
+| `ordem` | não | lista de até 3 itens, cada item objeto com `campo` (texto de até 80 caracteres no formato `^([a-z0-9_.]+\|(soma\|media\|minimo\|maximo)\([a-z0-9_]+\))$`) e `direcao` (`asc` ou `desc`) |  |
+| `limite` | não | inteiro de 1 a 200 | Linhas por página, até 100; agrupada, até 200. |
+| `cursor` | não | texto de 1 a 4000 caracteres |  |
 | `alcance` | não | `meu` ou `empresa` | empresa só para admin e admin_tp. Padrão: empresa para eles, meu para os outros. |
+| `agrupar_por` | não | texto de até 80 caracteres no formato `^[a-z0-9_.]+$` |  |
+| `medidas` | não | lista de até 5 itens, cada item `contagem` ou objeto de uma chave (`soma`, `media`, `minimo` ou `maximo`) com valor texto de até 80 caracteres no formato `^[a-z0-9_.]+$` |  |
 
 ### `descrever_consulta`
 
 Nome no app: Descrever consulta. Tipo: lê.
 
-Catálogo de `consultar` para o usuário conectado. Sem `entidade`, as entidades que ele consulta,
-uma linha cada. Com `entidade`, os campos (tipo, se filtra e ordena, valores das listas fechadas),
-as relações e os operadores por tipo.
+Catálogo de `consultar` para o usuário conectado. Sem `entidade`: entidades, operadores por tipo
+de campo e medidas. Com `entidade`: campos e relações com a `cardinalidade`. Campo filtra e ordena,
+salvo `filtra` ou `ordena` false; agrupa ou soma só com `agrupa` ou `soma` true.
 
 | Parâmetro | Obrigatório | Valores aceitos | Descrição |
 |---|---|---|---|
