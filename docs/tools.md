@@ -74,8 +74,8 @@ vazia, `dica` diz como o termo foi lido e o que tentar depois.
 Nome no app: Consultar o CRM. Tipo: lê.
 
 Lê registros de uma entidade com filtros combinados, ou conta e soma por grupo, para o que os
-outros tools não filtram. Antes da primeira consulta de uma entidade, chame `descrever_consulta` com
-ela. Campo de entidade ligada entra pelo caminho da relação, como `cliente.uf`. Relação para muitos
+outros tools não filtram. Antes, chame `descrever_consulta` sem entidade (operadores) e com a
+entidade (campos). Campo de entidade ligada entra pelo caminho da relação, como `cliente.uf`. Relação para muitos
 só vale em filtro, e dois filtros no mesmo caminho dela valem para o mesmo item. Data é AAAA-MM-DD,
 de Brasília.
 
@@ -111,9 +111,9 @@ Exemplos: {"entidade": "propostas", "filtros": [{"campo": "estagio", "op": "igua
 
 Nome no app: Descrever consulta. Tipo: lê.
 
-Catálogo de `consultar` para o usuário conectado. Sem `entidade`, as entidades que ele consulta.
-Com `entidade`, os campos (tipo, `filtra`, `ordena`, `agrupa`, `soma` e os valores das listas
-fechadas), as relações com a `cardinalidade`, os operadores e as medidas.
+Catálogo de `consultar` para o usuário conectado. Sem `entidade`: entidades, operadores por tipo
+de campo e medidas. Com `entidade`: campos e relações com a `cardinalidade`. Campo filtra e ordena,
+salvo `filtra` ou `ordena` false; agrupa ou soma só com `agrupa` ou `soma` true.
 
 | Parâmetro | Obrigatório | Valores aceitos | Descrição |
 |---|---|---|---|
