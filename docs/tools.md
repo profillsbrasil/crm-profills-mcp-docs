@@ -75,9 +75,9 @@ Nome no app: Consultar o CRM. Tipo: lê.
 
 Lê registros de uma entidade com filtros combinados, ou conta e soma por grupo, para o que os
 outros tools não filtram. Antes, chame `descrever_consulta` sem entidade (operadores) e com a
-entidade (campos). Campo de entidade ligada entra pelo caminho da relação, como `cliente.uf`. Relação para muitos
-só vale em filtro, e dois filtros no mesmo caminho dela valem para o mesmo item. Data é AAAA-MM-DD,
-de Brasília.
+entidade (campos). Campo de entidade ligada entra pelo caminho da relação, como `cliente.uf`.
+Relação para muitos só vale em filtro, e dois filtros no mesmo caminho dela valem para o mesmo
+item. Data é AAAA-MM-DD, de Brasília.
 
 Para contar ou somar, use `agrupar_por` (campo com `agrupa`) e `medidas`; soma e média só em campo
 com `soma`. Sem `agrupar_por`, sai uma linha com as medidas. Por máquina ou acessório, consulte
