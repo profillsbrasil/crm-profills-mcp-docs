@@ -43,6 +43,8 @@ O login no CRM e o clique em permitir são sempre do vendedor. Você não faz es
 | "Manda a 72/26 para aprovação" | `ver_proposta`, o "sim" do vendedor, `ver_proposta` de novo e `enviar_proposta` com `destino` igual a `aguardando_aprovacao`, na ordem de [Enviar proposta](#enviar-proposta) |
 | "Como foi o mês?" | `ver_desempenho` |
 | "Quais máquinas do cadastro custam mais de 500 mil?" | `descrever_consulta` com `entidade` igual a `maquinas` e depois `consultar`. Diga se o resultado é da empresa ou só do vendedor, pelo `alcance` da resposta |
+| "Quais propostas enviadas estão sem atendimento no cliente há 30 dias?" | `consultar` em `propostas` com `sem`, um bloco na relação `cliente.atendimentos` com o filtro de `data` nos últimos 30 dias |
+| "Quantas propostas por mês?" ou "cada vendedor por estágio" | `consultar` com `agrupar_por` igual a `mes(enviada_em)`, ou à lista `["responsavel.nome", "estagio"]`, e `medidas` igual a `["contagem"]` |
 | "Cadastra o contato Ana no cliente X" | `buscar_clientes` com o telefone e o e-mail dela, `ver_cliente` e depois `criar_contato` |
 | "Resumo da minha semana" | o prompt `minha_semana`, ou a sequência dele com os tools, como em [Prompts](#prompts) |
 
@@ -56,7 +58,7 @@ Os tools por área do CRM:
 | Agenda | `minha_agenda`, `criar_compromisso`, `editar_compromisso`, `excluir_compromisso` |
 | Propostas | `ver_proposta`, `listar_propostas`, `enviar_proposta` |
 | Desempenho | `ver_desempenho` |
-| Consulta com filtros combinados, em qualquer entidade do catálogo | `descrever_consulta`, `consultar` |
+| Consulta com filtros combinados, ausência e contagem por grupo ou por mês, em qualquer entidade do catálogo | `descrever_consulta`, `consultar` |
 
 ## Regras de segurança
 
