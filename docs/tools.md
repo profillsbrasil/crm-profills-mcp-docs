@@ -18,7 +18,7 @@ O servidor manda este texto ao app na conexão, antes de qualquer tool.
 
 ## Tools
 
-São 18 tools: 9 que leem, 3 que criam e 6 que alteram. A lista vem nessa ordem de tipo e, dentro de cada tipo, em ordem alfabética.
+São 20 tools: 11 que leem, 3 que criam e 6 que alteram. A lista vem nessa ordem de tipo e, dentro de cada tipo, em ordem alfabética.
 
 O tipo sai das anotações MCP do tool:
 
@@ -31,6 +31,8 @@ O tipo sai das anotações MCP do tool:
 | Tool | Tipo | O que faz |
 |---|---|---|
 | [`buscar_clientes`](#buscar_clientes) | lê | Busca entre os clientes que o vendedor vê no CRM. |
+| [`consultar`](#consultar) | lê | Lê registros de uma entidade com filtros combinados, ou conta e soma por grupo, para o que os outros tools não filtram. |
+| [`descrever_consulta`](#descrever_consulta) | lê | Catálogo de `consultar` para o usuário conectado. |
 | [`listar_atendimentos`](#listar_atendimentos) | lê | Atendimentos de um cliente além dos 10 da ficha, do registrado por último ao mais antigo (ordem de registro, `id` decrescente). |
 | [`listar_propostas`](#listar_propostas) | lê | Lista propostas ativas (a versão em vigor de cada código), da registrada por último para a mais antiga (`id` decrescente; uma versão nova de proposta antiga sobe na lista, e a ordem não é a de `data_envio` nem a de `atualizado_em`, nem com os filtros de data). |
 | [`meus_atendimentos`](#meus_atendimentos) | lê | Lista os atendimentos de que o vendedor é autor, em clientes que ele ainda vê, do registrado por último ao mais antigo (`id` decrescente). |
@@ -66,6 +68,56 @@ vazia, `dica` diz como o termo foi lido e o que tentar depois.
 |---|---|---|---|
 | `q` | sim | texto de 1 a 200 caracteres | O que o vendedor sabe do cliente, inteiro ou parte. Com @ busca o e-mail do cliente e dos contatos. Só números e pontuação busca CPF/CNPJ do cliente; com 8 dígitos ou mais (sem DDD já basta), também o telefone do cliente e dos contatos, com ou sem DDD, 55 ou máscara. Final ou pedaço de telefone não é suportado. Outro texto busca razão social, nome fantasia e nome de contato; texto com letras não busca documento. No texto, cada palavra precisa bater em algum desses campos, e a ordem das palavras não importa. Conectivos (de, da, do, e) e sufixos de empresa (Ltda, ME, EIRELI, EPP, S/A) são ignorados, e só as 6 primeiras palavras contam. |
 | `limite` | não | inteiro de 1 a 50. Padrão: `20` | Quantos clientes devolver, de 1 a 50. |
+
+### `consultar`
+
+Nome no app: Consultar o CRM. Tipo: lê.
+
+Lê registros de uma entidade com filtros combinados, ou conta e soma por grupo, para o que os
+outros tools não filtram. Antes, chame `descrever_consulta` sem entidade (operadores) e com a
+entidade (campos). Campo de entidade ligada entra pelo caminho da relação, como `cliente.uf`.
+Relação para muitos só vale em filtro, e dois filtros no mesmo caminho dela valem para o mesmo
+item. Data é AAAA-MM-DD, de Brasília.
+
+Para contar ou somar, use `agrupar_por` (campo com `agrupa`) e `medidas`; soma e média só em campo
+com `soma`. Sem `agrupar_por`, sai uma linha com as medidas. Por máquina ou acessório, consulte
+`maquinas_da_proposta` ou `acessorios_da_proposta`.
+
+A resposta traz `colunas`, `linhas` (na ordem de `colunas`), `total` e `alcance`; diga ao usuário
+se o resultado é da empresa ou só dele. Na lista, `total` soma as páginas, e o `proximo_cursor` vai
+em `cursor` no mesmo pedido. Agrupada, `total` conta os grupos, e `mais_grupos` true diz que há mais
+que o `limite`.
+
+Exemplos: {"entidade": "propostas", "filtros": [{"campo": "estagio", "op": "igual", "valor":
+"enviada"}, {"campo": "cliente.uf", "op": "em", "valor": ["PR", "SC"]}], "campos": ["codigo",
+"cliente.nome", "valor_brl"], "ordem": [{"campo": "valor_brl", "direcao": "desc"}], "limite": 20}
+{"entidade": "propostas", "filtros": [{"campo": "estagio", "op": "igual", "valor": "cliente_aceitou"}],
+"agrupar_por": "responsavel.nome", "medidas": ["contagem", {"soma": "valor_fechado_brl"}], "ordem":
+[{"campo": "soma(valor_fechado_brl)", "direcao": "desc"}]}
+
+| Parâmetro | Obrigatório | Valores aceitos | Descrição |
+|---|---|---|---|
+| `entidade` | sim | texto de até 80 caracteres no formato `^[a-z0-9_.]+$` |  |
+| `filtros` | não | lista de até 12 itens, cada item objeto com `campo` (texto de até 80 caracteres no formato `^[a-z0-9_.]+$`), `op` (texto de até 80 caracteres no formato `^[a-z0-9_.]+$`) e `valor` (qualquer valor, opcional) | Somados com E. `em` e `entre` levam lista em `valor`; `vazio` e `preenchido`, nenhum. |
+| `campos` | não | lista de até 20 itens, cada item texto de até 80 caracteres no formato `^[a-z0-9_.]+$` | Campos de saída, em ordem. |
+| `ordem` | não | lista de até 3 itens, cada item objeto com `campo` (texto de até 80 caracteres no formato `^([a-z0-9_.]+\|(soma\|media\|minimo\|maximo)\([a-z0-9_]+\))$`) e `direcao` (`asc` ou `desc`) |  |
+| `limite` | não | inteiro de 1 a 200 | Linhas por página, até 100; agrupada, até 200. |
+| `cursor` | não | texto de 1 a 4000 caracteres |  |
+| `alcance` | não | `meu` ou `empresa` | empresa só para admin e admin_tp. Padrão: empresa para eles, meu para os outros. |
+| `agrupar_por` | não | texto de até 80 caracteres no formato `^[a-z0-9_.]+$` |  |
+| `medidas` | não | lista de até 5 itens, cada item `contagem` ou objeto de uma chave (`soma`, `media`, `minimo` ou `maximo`) com valor texto de até 80 caracteres no formato `^[a-z0-9_.]+$` |  |
+
+### `descrever_consulta`
+
+Nome no app: Descrever consulta. Tipo: lê.
+
+Catálogo de `consultar` para o usuário conectado. Sem `entidade`: entidades, operadores por tipo
+de campo e medidas. Com `entidade`: campos e relações com a `cardinalidade`. Campo filtra e ordena,
+salvo `filtra` ou `ordena` false; agrupa ou soma só com `agrupa` ou `soma` true.
+
+| Parâmetro | Obrigatório | Valores aceitos | Descrição |
+|---|---|---|---|
+| `entidade` | não | texto de até 80 caracteres no formato `^[a-z0-9_.]+$` | Omita para listar as entidades. |
 
 ### `listar_atendimentos`
 
@@ -384,8 +436,10 @@ gerado com a proposta `aprovada` sai com marca de rascunho; depois do envio, o `
 abre a proposta na tela, onde o PDF sai sem a marca.
 
 Use o `id` da versão com `ativa` 1 lido por `ver_proposta` neste turno. Antes de chamar, confirme com
-o vendedor o código, o cliente e o envio. Nada é gravado quando a versão não é a ativa ou quando a
-proposta não está no estágio de origem do envio; o erro de estágio diz o estágio atual.
+o vendedor o código, o cliente e o envio. O app que mostra formulário pede a confirmação a ele de
+novo na hora; se ele não confirmar, o tool responde erro e nada é gravado. Nada é gravado quando a
+versão não é a ativa ou quando a proposta não está no estágio de origem do envio; o erro de estágio
+diz o estágio atual.
 
 A resposta traz `id`, `codigo`, `versao`, `estagio`, `data_envio`, `cliente` com
 `id` e `nome` e o `link`; diga ao vendedor qual proposta de qual cliente foi enviada.
@@ -400,9 +454,10 @@ A resposta traz `id`, `codigo`, `versao`, `estagio`, `data_envio`, `cliente` com
 Nome no app: Excluir atendimento. Tipo: altera.
 
 Exclui um atendimento, com a regra da tela. Confirme com o vendedor antes. A exclusão não se
-desfaz. A resposta traz o atendimento excluído, com `excluido: true`; recriar por
-`registrar_atendimento` gera um atendimento novo, com a data de agora e o vendedor conectado como
-autor. Excluir de novo responde não encontrado.
+desfaz. O app que mostra formulário pede a confirmação a ele de novo na hora; se ele não
+confirmar, o tool responde erro e nada é gravado. A resposta traz o atendimento excluído, com
+`excluido: true`; recriar por `registrar_atendimento` gera um atendimento novo, com a data de
+agora e o vendedor conectado como autor. Excluir de novo responde não encontrado.
 
 | Parâmetro | Obrigatório | Valores aceitos | Descrição |
 |---|---|---|---|
@@ -413,9 +468,10 @@ autor. Excluir de novo responde não encontrado.
 Nome no app: Excluir compromisso. Tipo: altera.
 
 Exclui um compromisso da agenda do próprio vendedor. Confirme com o vendedor antes. A exclusão
-não se desfaz. A resposta traz o compromisso excluído, com `excluido: true`; recriar por
-`criar_compromisso` gera um compromisso novo, e a cor volta à do tipo. Excluir de novo responde
-não encontrado.
+não se desfaz. O app que mostra formulário pede a confirmação a ele de novo na hora; se ele não
+confirmar, o tool responde erro e nada é gravado. A resposta traz o compromisso excluído, com
+`excluido: true`; recriar por `criar_compromisso` gera um compromisso novo, e a cor volta à do
+tipo. Excluir de novo responde não encontrado.
 
 | Parâmetro | Obrigatório | Valores aceitos | Descrição |
 |---|---|---|---|
