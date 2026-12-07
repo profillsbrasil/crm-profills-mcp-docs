@@ -281,6 +281,11 @@ desta versão (`tipo`, `motivo_codigo`, `observacao`, `data`, `autor`). `link` a
 tela do CRM. `codigo`, `estagio` e `cliente` (`id` e `nome`) têm os mesmos nomes da lista; aqui o
 `cliente.nome` é o nome gravado na proposta.
 
+`kit` é o kit montado no configurador, ou null na proposta sem kit. `kit.status` é `pronto`,
+`aprovacao` (pede o aval do aprovador pelos `motivos`) ou `bloqueado` (fica no rascunho até os
+`motivos` saírem). `kit.mudancas` lista o que mudou no catálogo desde que o kit foi salvo; com
+alguma, o envio para aprovação é recusado até o vendedor salvar o kit de novo na tela.
+
 | Parâmetro | Obrigatório | Valores aceitos | Descrição |
 |---|---|---|---|
 | `proposta_id` | não | inteiro a partir de 1 | Id numérico da proposta no CRM, o `id` de outra resposta deste servidor. O número que o vendedor fala (0072/26, 72) é o código: use `codigo`. |
@@ -439,7 +444,8 @@ Use o `id` da versão com `ativa` 1 lido por `ver_proposta` neste turno. Antes d
 o vendedor o código, o cliente e o envio. O app que mostra formulário pede a confirmação a ele de
 novo na hora; se ele não confirmar, o tool responde erro e nada é gravado. Nada é gravado quando a
 versão não é a ativa ou quando a proposta não está no estágio de origem do envio; o erro de estágio
-diz o estágio atual.
+diz o estágio atual. Nada é gravado também quando o `kit` está `bloqueado` ou traz `mudancas`: o
+erro diz ao vendedor o que fazer na tela, e só a tela ajusta o kit. Não repita o envio.
 
 A resposta traz `id`, `codigo`, `versao`, `estagio`, `data_envio`, `cliente` com
 `id` e `nome` e o `link`; diga ao vendedor qual proposta de qual cliente foi enviada.
