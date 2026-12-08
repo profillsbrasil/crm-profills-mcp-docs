@@ -328,6 +328,13 @@ A resposta traz o contato gravado (`id`, `nome`, `cargo`, `departamento`, `telef
 `observacoes`, `responsavel`) e `cliente` com `id` e `nome`; diga ao vendedor em qual cliente
 cadastrou.
 
+Se o telefone ou o e-mail já é de outro cliente, a resposta traz `contato_de_outro_cliente` com
+`telefone` e `email`. Cada lado vem nulo ou com `cliente` (`id` e `nome`, nulo quando o vendedor
+não vê esse cliente) e `vendedor_nome`. O contato foi gravado mesmo assim. Depois de confirmar a
+gravação, avise numa linha, como "Atenção: este telefone já é do cliente Padaria Exemplo (vendedor:
+Ana)."; com `cliente` nulo, diga "de outro cliente (vendedor: Ana)". Só com `cliente` preenchido,
+ofereça abrir a ficha dele com `ver_cliente`. Não é erro: não ofereça desfazer e não repita a escrita.
+
 | Parâmetro | Obrigatório | Valores aceitos | Descrição |
 |---|---|---|---|
 | `cliente_id` | sim | inteiro de 1 a 2147483647 | Id numérico do cliente, o `id` de `buscar_clientes` ou de outra resposta. |
@@ -413,6 +420,13 @@ completo.
 Vale a regra da tela: quem edita o cadastro do cliente (o dono, um secundário ou um gestor) edita
 o contato; quem só vê o cliente recebe erro de permissão, e nada é gravado. A resposta traz o
 contato como ficou, com `cliente`. Repetir a mesma edição não muda nada.
+
+Se o telefone ou o e-mail já é de outro cliente, a resposta traz `contato_de_outro_cliente` com
+`telefone` e `email`. Cada lado vem nulo ou com `cliente` (`id` e `nome`, nulo quando o vendedor
+não vê esse cliente) e `vendedor_nome`. O contato foi gravado mesmo assim. Depois de confirmar a
+gravação, avise numa linha, como "Atenção: este telefone já é do cliente Padaria Exemplo (vendedor:
+Ana)."; com `cliente` nulo, diga "de outro cliente (vendedor: Ana)". Só com `cliente` preenchido,
+ofereça abrir a ficha dele com `ver_cliente`. Não é erro: não ofereça desfazer e não repita a escrita.
 
 | Parâmetro | Obrigatório | Valores aceitos | Descrição |
 |---|---|---|---|
