@@ -77,34 +77,37 @@ Lê registros de uma entidade com filtros combinados, ou conta e soma por grupo,
 outros tools não filtram. Antes, chame `descrever_consulta` sem entidade (operadores) e com a
 entidade (campos). Campo de entidade ligada entra pelo caminho da relação, como `cliente.uf`.
 Relação para muitos só vale em filtro, e dois filtros no mesmo caminho dela valem para o mesmo
-item. Data é AAAA-MM-DD, de Brasília.
+item. Data é AAAA-MM-DD, de Brasília. `sem` tira o registro com item da relação para muitos que
+passe nos filtros do bloco, com campos do item.
 
-Para contar ou somar, use `agrupar_por` (campo com `agrupa`) e `medidas`; soma e média só em campo
-com `soma`. Sem `agrupar_por`, sai uma linha com as medidas. Por máquina ou acessório, consulte
-`maquinas_da_proposta` ou `acessorios_da_proposta`.
+Para contar ou somar, use `agrupar_por` (campo com `agrupa`, `mes(data)` ou `ano(data)`; até 2 numa
+lista) e `medidas`; soma e média só em campo com `soma`. Sem `agrupar_por`, sai uma linha com as
+medidas. Por máquina ou acessório, consulte `maquinas_da_proposta` ou `acessorios_da_proposta`.
 
-A resposta traz `colunas`, `linhas` (na ordem de `colunas`), `total` e `alcance`; diga ao usuário
-se o resultado é da empresa ou só dele. Na lista, `total` soma as páginas, e o `proximo_cursor` vai
-em `cursor` no mesmo pedido. Agrupada, `total` conta os grupos, e `mais_grupos` true diz que há mais
-que o `limite`.
+Diga ao usuário se o `alcance` da resposta é a empresa ou só ele. Na lista, `total` soma as páginas
+e o `proximo_cursor` vai em `cursor` no mesmo pedido; agrupada, `total` conta os grupos e
+`mais_grupos` true diz que há mais que o `limite`.
 
 Exemplos: {"entidade": "propostas", "filtros": [{"campo": "estagio", "op": "igual", "valor":
 "enviada"}, {"campo": "cliente.uf", "op": "em", "valor": ["PR", "SC"]}], "campos": ["codigo",
 "cliente.nome", "valor_brl"], "ordem": [{"campo": "valor_brl", "direcao": "desc"}], "limite": 20}
 {"entidade": "propostas", "filtros": [{"campo": "estagio", "op": "igual", "valor": "cliente_aceitou"}],
-"agrupar_por": "responsavel.nome", "medidas": ["contagem", {"soma": "valor_fechado_brl"}], "ordem":
-[{"campo": "soma(valor_fechado_brl)", "direcao": "desc"}]}
+"agrupar_por": ["mes(fechada_em)", "responsavel.nome"], "medidas": ["contagem", {"soma":
+"valor_fechado_brl"}], "ordem": [{"campo": "mes(fechada_em)", "direcao": "asc"}]}
+{"entidade": "clientes", "sem": [{"relacao": "atendimentos", "filtros": [{"campo": "data", "op":
+"nos_ultimos_dias", "valor": 60}]}]}
 
 | Parâmetro | Obrigatório | Valores aceitos | Descrição |
 |---|---|---|---|
 | `entidade` | sim | texto de até 80 caracteres no formato `^[a-z0-9_.]+$` |  |
 | `filtros` | não | lista de até 12 itens, cada item objeto com `campo` (texto de até 80 caracteres no formato `^[a-z0-9_.]+$`), `op` (texto de até 80 caracteres no formato `^[a-z0-9_.]+$`) e `valor` (qualquer valor, opcional) | Somados com E. `em` e `entre` levam lista em `valor`; `vazio` e `preenchido`, nenhum. |
 | `campos` | não | lista de até 20 itens, cada item texto de até 80 caracteres no formato `^[a-z0-9_.]+$` | Campos de saída, em ordem. |
-| `ordem` | não | lista de até 3 itens, cada item objeto com `campo` (texto de até 80 caracteres no formato `^([a-z0-9_.]+\|(soma\|media\|minimo\|maximo)\([a-z0-9_]+\))$`) e `direcao` (`asc` ou `desc`) |  |
+| `ordem` | não | lista de até 3 itens, cada item objeto com `campo` (texto de até 80 caracteres no formato `^([a-z0-9_.]+\|(mes\|ano)\([a-z0-9_.]+\)\|(soma\|media\|minimo\|maximo)\([a-z0-9_]+\))$`) e `direcao` (`asc` ou `desc`) |  |
 | `limite` | não | inteiro de 1 a 200 | Linhas por página, até 100; agrupada, até 200. |
 | `cursor` | não | texto de 1 a 4000 caracteres |  |
 | `alcance` | não | `meu` ou `empresa` | empresa só para admin e admin_tp. Padrão: empresa para eles, meu para os outros. |
-| `agrupar_por` | não | texto de até 80 caracteres no formato `^[a-z0-9_.]+$` |  |
+| `sem` | não | lista de até 3 itens, cada item objeto com `relacao` (texto de até 80 caracteres no formato `^[a-z0-9_.]+$`) e `filtros` (lista, cada item objeto com `campo` (texto de até 80 caracteres no formato `^[a-z0-9_.]+$`), `op` (texto de até 80 caracteres no formato `^[a-z0-9_.]+$`) e `valor` (qualquer valor, opcional), opcional) |  |
+| `agrupar_por` | não | texto de até 80 caracteres no formato `^([a-z0-9_.]+\|(mes\|ano)\([a-z0-9_.]+\))$` ou lista de 1 a 2 itens, cada item texto de até 80 caracteres no formato `^([a-z0-9_.]+\|(mes\|ano)\([a-z0-9_.]+\))$` |  |
 | `medidas` | não | lista de até 5 itens, cada item `contagem` ou objeto de uma chave (`soma`, `media`, `minimo` ou `maximo`) com valor texto de até 80 caracteres no formato `^[a-z0-9_.]+$` |  |
 
 ### `descrever_consulta`
@@ -112,8 +115,8 @@ Exemplos: {"entidade": "propostas", "filtros": [{"campo": "estagio", "op": "igua
 Nome no app: Descrever consulta. Tipo: lê.
 
 Catálogo de `consultar` para o usuário conectado. Sem `entidade`: entidades, operadores por tipo
-de campo e medidas. Com `entidade`: campos e relações com a `cardinalidade`. Campo filtra e ordena,
-salvo `filtra` ou `ordena` false; agrupa ou soma só com `agrupa` ou `soma` true.
+de campo, medidas e períodos. Com `entidade`: campos e relações com a `cardinalidade`. Campo filtra
+e ordena, salvo `filtra` ou `ordena` false; agrupa ou soma só com `agrupa` ou `soma` true.
 
 | Parâmetro | Obrigatório | Valores aceitos | Descrição |
 |---|---|---|---|
